@@ -22,7 +22,6 @@ public:
         pinMode(en_pin, OUTPUT);
 
         p_prev_time = micros();
-        p_prev_ang = 0;
     }
 
     void enable() {
@@ -62,8 +61,35 @@ private:
     unsigned long p_prev_time;
     long p_step_now = 0;
     bool p_step_state = false;
-    int p_prev_ang;
 };
+
+
+class DCMotor {
+public:
+    DCMotor() {}
+
+    void init(int pwm_pin, int in_a_pin, int in_b_pin) {
+        p_pwm_pin = pwm_pin;
+        p_in_a_pin = in_a_pin;
+        p_in_b_pin = in_b_pin;
+
+        pinMode(pwm_pin, OUTPUT);
+        pinMode(in_a_pin, OUTPUT);
+        pinMode(in_b_pin, OUTPUT);
+    }
+
+    void move(int pwm) {
+        bool dir = pwm > 0;
+        
+        digitalWrite(p_in_a_pin, dir);
+        digitalWrite(p_in_b_pin, !dir);
+        analogWrite(p_pwm_pin, pwm);
+    }
+
+private:
+    int p_pwm_pin, p_in_a_pin, p_in_b_pin;
+};
+
 
 Stepper stp1;
 Stepper stp2;
