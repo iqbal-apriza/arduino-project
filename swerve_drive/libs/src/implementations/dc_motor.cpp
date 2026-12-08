@@ -54,7 +54,7 @@ void DCMotor::move(int pwm)
 void DCMotor::move(MotorData &m)
 {
     digitalWrite(p_in_a_pin, m.dir);
-    digitalWrite(p_in_a_pin, !m.dir);
+    digitalWrite(p_in_b_pin, !m.dir);
     analogWrite(p_pwm_pin, m.pwm);
 }
 

@@ -43,7 +43,7 @@ void Comm::send_data(MotorDataMulti &m)
     TxData[4] = m.mot3.pwm & 0xFF;
     TxData[5] = m.mot4.pwm & 0xFF;
 
-    TxData[6] = uint8_t((m.mot4.dir << 3) | (m.mot3.dir << 2) | (m.mot2.dir << 1) | m.mot1.dir);
+    TxData[6] = uint8_t(((m.mot4.dir & 0x1) << 3) | ((m.mot3.dir & 0x1) << 2) | ((m.mot2.dir & 0x1) << 1) | (m.mot1.dir & 0x1));
 
     int sum = 0;
     for (int i = 2; i < 7; i++)
@@ -66,10 +66,10 @@ int Comm::read_data(MotorDataMulti &m)
     m.mot3.pwm = (uint8_t)(p_payload[2] & 0xFF);
     m.mot4.pwm = (uint8_t)(p_payload[3] & 0xFF);
 
-    m.mot1.dir = p_payload[5] & 0x01;
-    m.mot2.dir = (p_payload[5] >> 1) & 0x01;
-    m.mot3.dir = (p_payload[5] >> 2) & 0x01;
-    m.mot4.dir = (p_payload[5] >> 3) & 0x01;
+    m.mot1.dir = p_payload[4] & 0x01;
+    m.mot2.dir = (p_payload[4] >> 1) & 0x01;
+    m.mot3.dir = (p_payload[4] >> 2) & 0x01;
+    m.mot4.dir = (p_payload[4] >> 3) & 0x01;
 
     reset_rx();
 

@@ -1,3 +1,6 @@
+#ifndef STEPPER_H
+#define STEPPER_H
+
 #include <Arduino.h>
 #include "config.h"
 
@@ -17,3 +20,5 @@ private:
     long p_step_now = 0;
     bool p_step_state = false;
 };
+
+#endif

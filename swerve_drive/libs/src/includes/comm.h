@@ -1,4 +1,9 @@
+#ifndef COMM_H
+#define COMM_H
+
 #include <Arduino.h>
+#include <LiquidCrystal_I2C.h>
+
 #include "config.h"
 #include "dc_motor.h"
 
@@ -35,3 +40,5 @@ private:
     void reset_rx();
     void read_serial();
 };
+
+#endif

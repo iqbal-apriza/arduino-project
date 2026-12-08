@@ -28,21 +28,21 @@
  *           MOTOR CONFIG              *
  * =================================== */
 // --- I/O ---
-#define PWM_1                   11
-#define IN_1A                   9
-#define IN_1B                   8
+#define M1_PWM                  6
+#define M1_INA                  13
+#define M1_INB                  12
 
-#define PWM_2                   10
-#define IN_2A                   7
-#define IN_2B                   6
+#define M2_PWM                  5
+#define M2_INA                  11
+#define M2_INB                  10
 
-#define PWM_3                   11
-#define IN_3A                   9
-#define IN_3B                   8
+#define M3_PWM                  0
+#define M3_INA                  0
+#define M3_INB                  0
 
-#define PWM_4                   10
-#define IN_4A                   7
-#define IN_4B                   6
+#define M4_PWM                  0
+#define M4_INA                  0
+#define M4_INB                  0
 
 
 /* =================================== *
