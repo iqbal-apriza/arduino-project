@@ -1,4 +1,4 @@
-#include <dc_motor.h>
+#include "../includes/dc_motor.h"
 
 DCMotor::DCMotor()
 {

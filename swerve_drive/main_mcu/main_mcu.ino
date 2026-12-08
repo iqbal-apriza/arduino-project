@@ -1,6 +1,6 @@
 #include <config.h>
-#include <comm.h>
-#include <dc_motor.h>
+#include <includes/comm.h>
+#include <includes/dc_motor.h>
 #include <LiquidCrystal_I2C.h>
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);

@@ -2,7 +2,7 @@
 #define DC_MOTOR_H
 
 #include <Arduino.h>
-#include "../includes/config.h"
+#include "config.h"
 
 struct MotorData
 {

@@ -1,4 +1,4 @@
-#include <comm.h>
+#include "../includes/comm.h"
 
 Comm::Comm()
 {

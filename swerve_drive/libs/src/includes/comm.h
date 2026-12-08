@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include <config.h>
-#include <dc_motor.h>
+#include "config.h"
+#include "dc_motor.h"
 
 enum RxState
 {
