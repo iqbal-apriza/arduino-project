@@ -1,4 +1,4 @@
-#include "../includes/stepper.h"
+#include <stepper.h>
 
 Stepper::Stepper() {}
 

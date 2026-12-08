@@ -1,8 +1,8 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-/* ===================================
- *          STEPPER CONFIG
+/* =================================== *
+ *          STEPPER CONFIG             *
  * =================================== */
 // --- I/O ---
 #define EN_PIN                  13
@@ -24,8 +24,8 @@
 #define MICROSTEPPING           16
 
 
-/* ===================================
- *          MOTOR CONFIG
+/* =================================== *
+ *           MOTOR CONFIG              *
  * =================================== */
 // --- I/O ---
 #define PWM_1                   11
@@ -43,5 +43,16 @@
 #define PWM_4                   10
 #define IN_4A                   7
 #define IN_4B                   6
+
+
+/* =================================== *
+ *           COMMUNICATION             *
+ * =================================== */
+#define COMM_HEADER_1           0xAA
+#define COMM_HEADER_2           0xBB
+#define COMM_HANDSHAKE          0xCC
+
+#define COMM_TIMEOUT            500
+#define COMM_PAYLOAD_SIZE       5
 
 #endif

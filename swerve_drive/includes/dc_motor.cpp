@@ -1,4 +1,4 @@
-#include "../includes/dc_motor.h"
+#include <dc_motor.h>
 
 DCMotor::DCMotor()
 {
@@ -49,6 +49,13 @@ void DCMotor::move(int pwm)
     digitalWrite(p_in_a_pin, dir);
     digitalWrite(p_in_b_pin, !dir);
     analogWrite(p_pwm_pin, pwm);
+}
+
+void DCMotor::move(MotorData &m)
+{
+    digitalWrite(p_in_a_pin, m.dir);
+    digitalWrite(p_in_a_pin, !m.dir);
+    analogWrite(p_pwm_pin, m.pwm);
 }
 
 void DCMotor::move_with_map(float speed)
