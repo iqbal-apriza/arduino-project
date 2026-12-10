@@ -1,14 +1,14 @@
-#include <config.h>
+#include "config.h"
 
-#include <includes/comm.h>
-#include <includes/dc_motor.h>
+#include "inc/comm.h"
+#include "inc/dc_motor.h"
 
 #include <LiquidCrystal_I2C.h>
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
 DCMotor motor1, motor2, motor3, motor4;
-Comm arduino1;
+Comm arduino1(&Serial);
 
 MotorDataMulti m = {0};
 char buff[16];
