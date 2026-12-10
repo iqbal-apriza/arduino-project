@@ -1,5 +1,5 @@
-#define HC_TRIG 2
-#define HC_ECHO 3
+#define HC_TRIG 13
+#define HC_ECHO 17
 
 #define HC_TIMEOUT 50
 
@@ -14,6 +14,8 @@ struct HC_SR04
     volatile unsigned long echo_up_time;
     volatile unsigned long echo_dur;
 
+    portMUX_TYPE hc_mux;
+
     bool requested;
     unsigned long last_requested;
 
@@ -22,21 +24,27 @@ struct HC_SR04
 
 HC_SR04 hc1;
 
-static void echo_ISR()
+static void IRAM_ATTR echo_ISR()
 {
+    unsigned long now = micros();
+
+    portENTER_CRITICAL_ISR(&hc1.hc_mux);
+
     if (!hc1.echo_mode)
     {
         hc1.is_valid = false;
-        hc1.echo_up_time = micros();
+        hc1.echo_up_time = now;
         hc1.echo_mode = true;
     }
 
     else
     {
-        hc1.echo_dur = micros() - hc1.echo_up_time;
+        hc1.echo_dur = now - hc1.echo_up_time;
         hc1.is_valid = true;
         hc1.echo_mode = false;
     }
+
+    portEXIT_CRITICAL_ISR(&hc1.hc_mux);
 }
 
 int read_hc(HC_SR04 &hc)
@@ -62,15 +70,22 @@ int read_hc(HC_SR04 &hc)
         hc.requested = false;
     }
 
-    if (hc.is_valid)
+    portENTER_CRITICAL(&hc.hc_mux);
+
+    bool valid = hc.is_valid;
+    uint32_t echo_dur = hc.echo_dur;
+
+    if (valid)
     {
-        long duration = hc.echo_dur;
+        long duration = echo_dur;
         hc.distance = 347.0 * 0.5 * duration / 1e6;
 
         hc.is_valid = false;
         hc.requested = false;
         err = 0;
     }
+
+    portEXIT_CRITICAL(&hc.hc_mux);
 
     return err;
 }
@@ -88,6 +103,8 @@ void init_hc(uint8_t trig_pin, uint8_t echo_pin, HC_SR04 &hc)
     hc.is_valid = false;
     hc.echo_mode = 0;
     hc.requested = false;
+
+    hc.hc_mux = portMUX_INITIALIZER_UNLOCKED;
 }
 
 void setup()
