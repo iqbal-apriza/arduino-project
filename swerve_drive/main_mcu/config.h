@@ -45,8 +45,8 @@
  *              HC-SR04                *
  * =================================== */
 // --- I/O ---
-#define HC_TRIG_PIN             3
-#define HC_ECHO_PIN             2
+#define HC_TRIG_PIN             17
+#define HC_ECHO_PIN             16
 
 // --- Hardware Config ---
 #define HC_TIMEOUT              50

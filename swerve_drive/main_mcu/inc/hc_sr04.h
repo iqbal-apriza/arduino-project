@@ -16,10 +16,13 @@ struct HC_SR04
     volatile unsigned long echo_up_time;
     volatile unsigned long echo_dur;
 
+    portMUX_TYPE hc_mux;
+
     bool requested;
     unsigned long last_requested;
 
     float distance;
+    bool is_timeout;
 };
 
 void init_hc(uint8_t trig_pin, uint8_t echo_pin, HC_SR04 &hc, void (*isr)());

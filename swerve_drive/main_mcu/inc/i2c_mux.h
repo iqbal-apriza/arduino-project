@@ -8,11 +8,11 @@
 
 enum I2C_Dev
 {
-    TOF_FRONT,
-    TOF_LEFT,
-    TOF_RIGHT,
-    MPU,
-    LCD
+    I2C_TOF_FRONT,
+    I2C_TOF_LEFT,
+    I2C_TOF_RIGHT,
+    I2C_MPU,
+    I2C_LCD
 };
 
 class I2C_Multiplexer

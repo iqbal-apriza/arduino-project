@@ -14,30 +14,51 @@
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 I2C_Multiplexer mux(PCA9548A_ADDR);
-MobileMPU mpu(MPU);
+MobileMPU mpu(I2C_MPU);
 
-TOF tof_front(TOF_FRONT), tof_left(TOF_LEFT), tof_right(TOF_RIGHT);
+TOF tof_front(I2C_TOF_FRONT), tof_left(I2C_TOF_LEFT), tof_right(I2C_TOF_RIGHT);
 HC_SR04 hc_rear;
 
 Stepper stepper1, stepper2, stepper3, stepper4;
 
 // Comm esp_motor(&Serial1);
 
-static void echo_ISR()
+void wait_for_command()
 {
+    while (Serial.available())
+        Serial.read();
+
+    while (!Serial.available())
+    {
+        Serial.println("Send any character to start");
+        delay(1000);
+    }
+
+    while (Serial.available())
+        Serial.read();
+}
+
+static void IRAM_ATTR echo_ISR()
+{
+    unsigned long now = micros();
+
+    portENTER_CRITICAL_ISR(&hc_rear.hc_mux);
+
     if (!hc_rear.echo_mode)
     {
         hc_rear.is_valid = false;
-        hc_rear.echo_up_time = micros();
+        hc_rear.echo_up_time = now;
         hc_rear.echo_mode = true;
     }
 
     else
     {
-        hc_rear.echo_dur = micros() - hc_rear.echo_up_time;
+        hc_rear.echo_dur = now - hc_rear.echo_up_time;
         hc_rear.is_valid = true;
         hc_rear.echo_mode = false;
     }
+
+    portEXIT_CRITICAL_ISR(&hc_rear.hc_mux);
 }
 
 void setup()
@@ -45,6 +66,10 @@ void setup()
     // put your setup code here, to run once:
 
     Serial.begin(115200);
+    wait_for_command();
+
+    Serial.println("Running setup...");
+
     Wire.begin();
 
     if (!tof_init(tof_front, mux))
@@ -75,9 +100,13 @@ void setup()
             ;
     }
 
-    Serial.println("Calibrating MPU, please wait...");
+    Serial.println("Calibrating MPU, leave MPU stay still");
+
+    delay(100);
     mpu_calibrate(mpu, mux);
     mpu_get_gyro_sensitivity(mpu, mux);
+
+    Serial.print("MPU calibrate successfully. Offset: "); Serial.println(mpu.offset);
 
     init_hc(HC_TRIG_PIN, HC_ECHO_PIN, hc_rear, echo_ISR);
 
@@ -103,9 +132,12 @@ void loop()
     mpu_read(mpu, mux);
 
     Serial.print("TD  ");
-    if(tof_front.is_timeout) {
+    if (tof_front.is_timeout)
+    {
         Serial.print("Inf");
-    } else {
+    }
+    else
+    {
         Serial.print(tof_front.distance);
         Serial.print(" cm");
     }
@@ -113,9 +145,12 @@ void loop()
     Serial.print("    ");
 
     Serial.print("TKi ");
-    if(tof_left.is_timeout) {
+    if (tof_left.is_timeout)
+    {
         Serial.print("Inf");
-    } else {
+    }
+    else
+    {
         Serial.print(tof_left.distance);
         Serial.print(" cm");
     }
@@ -123,18 +158,28 @@ void loop()
     Serial.print("    ");
 
     Serial.print("TKa ");
-    if(tof_right.is_timeout) {
+    if (tof_right.is_timeout)
+    {
         Serial.print("Inf");
-    } else {
+    }
+    else
+    {
         Serial.print(tof_right.distance);
         Serial.print(" cm");
     }
 
     Serial.print("    ");
 
-    Serial.print("HB  ");
-    Serial.print(hc_rear.distance);
-    Serial.print(" cm");
+    Serial.print("HC  ");
+    if (hc_rear.is_timeout)
+    {
+        Serial.print("Inf");
+    }
+    else
+    {
+        Serial.print(hc_rear.distance);
+        Serial.print(" cm");
+    }
 
     Serial.print("    ");
 

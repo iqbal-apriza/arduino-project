@@ -13,6 +13,8 @@ void init_hc(uint8_t trig_pin, uint8_t echo_pin, HC_SR04 &hc, void (*isr)())
     hc.is_valid = false;
     hc.echo_mode = 0;
     hc.requested = false;
+
+    hc.hc_mux = portMUX_INITIALIZER_UNLOCKED;
 }
 
 int read_hc(HC_SR04 &hc)
@@ -36,16 +38,30 @@ int read_hc(HC_SR04 &hc)
     if (hc.requested && now - hc.last_requested >= HC_TIMEOUT)
     {
         hc.requested = false;
+        hc.is_timeout = true;
+        return err;
     }
 
-    if (hc.is_valid)
+    portENTER_CRITICAL(&hc.hc_mux);
+
+    bool valid = hc.is_valid;
+    long duration = hc.echo_dur;
+
+    if (valid)
     {
-        long duration = hc.echo_dur;
+        hc.is_valid = false;
+        hc.requested = false;
+    }
+
+    portEXIT_CRITICAL(&hc.hc_mux);
+
+    if (valid)
+    {
         hc.distance = 347.0 * 0.5 * duration / 1e6;
         hc.distance *= 100.0;
 
-        hc.is_valid = false;
-        hc.requested = false;
+        hc.is_timeout = false;
+
         err = 0;
     }
 
